@@ -19,7 +19,7 @@ const opp=k=>k==='me'?'foe':'me',eff=(t,p)=>sp(p.s).types.reduce((q,y)=>q*(D.y[t
 const prep=p=>{p.o??=structuredClone({i:p.i,on:!!p.on});p.max=maxOf(p);p.cur=curOf(p);p.tox??=0;p.on=PASS.includes(p.a)&&!!p.on;return p};
 // Liga a luta ao time, aos inimigos e ao campo da página, sem duplicar nada no que é salvo.
 function bind(Z){for(const [k,l,i] of[['me',()=>S.team,'ti'],['foe',()=>S.fs.l,'fi']])Object.defineProperty(Z,k,{configurable:true,enumerable:false,value:{get p(){return l()},get i(){return S[i]},set i(v){S[i]=v;S.foe=S.fs.l[S.fi]}}});Object.defineProperty(Z,'f',{configurable:true,enumerable:false,get:()=>S.f});S.team.forEach(prep);S.fs.l.forEach(prep);return Z}
-const limpo=()=>({...S.f,crit:false});
+const limpo=()=>S.f;
 const spdOf=(Z,k)=>{const p=Z[k].p[Z[k].i],o=Z[opp(k)].p[Z[opp(k)].i];let v=raw(k,p,o,'Tackle',0,0,{f:limpo()}).r.attacker.stats.spe;if(p.st==='par'&&p.a!=='Quick Feet')v=Math.floor(v/4);if(p.n==='?')v=Math.floor(v*(Z.sc==='pior'?1.1:Z.sc==='melhor'?.9:1));return v};
 const say=(Z,t)=>Z.now.push(t),sayB=(Z,p,t)=>Z.now.push({b:nm(p),t});
 function boost(Z,k,b,own){const p=Z[k].p[Z[k].i];if(p.cur<=0)return;for(const s in b){let v=b[s];if(!(s in p.b))continue;if(p.a==='Contrary')v=-v;if(p.a==='Simple')v*=2;if(v<0&&!own&&(['Clear Body','White Smoke'].includes(p.a)||p.a==='Hyper Cutter'&&s==='atk'||p.a==='Big Pecks'&&s==='def')){say(Z,`${p.a} de ${nm(p)} impede a queda`);continue}
