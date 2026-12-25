@@ -14,6 +14,9 @@ with sync_playwright() as p:
     linha=lambda k,n:g.inner_text(f'#r-{k} button:has-text("{n}")').replace('\n',' | ')
     a=linha('foe','Tackle');g.fill('#sh-me','15');b=linha('foe','Tackle');print(a,'=>',b);ok('porcentagem sobre o HP atual','86,7' in b and 'derrubar agora' in b);ok('palpite muda','pode te derrubar agora' in T('say'),T('say').split('Deve usar')[1][:90])
     ok('campo não perde o foco',g.evaluate("document.activeElement.id")=='sh-me');g.click('#sfim');ok('curar todos',g.input_value('#sh-me')=='40')
+    # nada que altere a conta pode ficar escondido
+    ok('sem aviso no estado normal',g.is_hidden('#ctx'));g.check('#f-crit');ok('aviso de crítico','crítico ligado' in T('ctx'),T('ctx').replace('\n',' '));g.fill('#sh-foe','20');ok('aviso de HP','20 de 62' in T('ctx'));g.click('#ctxz');ok('voltar ao normal',g.is_hidden('#ctx') and not g.is_checked('#f-crit') and g.input_value('#sh-foe')=='62')
+    g.check('#f-crit');g.fill('#q','hugh');ok('trocar de treinador desliga o crítico',not g.is_checked('#f-crit'));g.fill('#q','');g.select_option('#tr',label='Cheren, até nv. 14');g.click('#foes button:has-text("Munchlax")')
     # turno conhecido: Snivy 14 x Munchlax 14, pior caso
     g.click('#sgo');g.select_option('#sa-me','mv|Leaf Tornado');g.select_option('#sa-foe','mv|Tackle');g.click('#splay')
     ok('dano do turno 1',g.input_value('#sh-foe')=='53' and g.input_value('#sh-me')=='24',T('slog').split('Início')[0])
