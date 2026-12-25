@@ -19,6 +19,8 @@ Seu time fica salvo no próprio navegador. Nada é enviado para lugar nenhum.
 - Usa os tipos, status, habilidades e golpes do Redux, incluindo o tipo Fada.
 - Corrige o bug de nível do Challenge e do Easy, em que o inimigo usa status de um nível diferente do mostrado.
 - Mostra o pior caso, já que a natureza dos inimigos é aleatória.
+- Avisa qual golpe do adversário é o mais perigoso e quem do time dele pode te nocautear, com e sem crítico.
+- Calcula golpes que dependem da situação, como Counter, Bide, Super Fang e Magnitude.
 - Compara o seu time inteiro com o do adversário em uma tabela.
 - Lê o time e as caixas direto do save (`.sav` ou `.dsv`). O arquivo é só lido, nunca alterado.
 - Importa e copia times no formato do Showdown.
@@ -27,6 +29,7 @@ Seu time fica salvo no próprio navegador. Nada é enviado para lugar nenhum.
 
 - A versão Classic do Redux não está incluída.
 - As criações do Colress no estilo Pokéstar ficaram de fora.
+- Não prevê qual golpe a IA vai escolher.
 - Rivalry não é calculada, e Hidden Power usa sempre poder 70.
 - Os dados vêm da documentação do hack, que tem alguns erros de digitação. As correções feitas e os valores duvidosos estão listados na própria página, em "O que a conta considera".
 
@@ -47,7 +50,7 @@ npm test        # gera e testa
 | `src/` | Página, adaptação dos dados para o motor e leitor de save |
 | `data/` | Dados do Redux já processados |
 | `scripts/` | Extração dos dados e montagem do `index.html` |
-| `test/` | 20 mil cálculos comparados com a calculadora original e leitura de um save gerado |
+| `test/` | 20 mil cálculos comparados com a calculadora original e leitura de um save gerado. `test/pagina.py` testa a página no Chrome (Playwright) |
 
 O `index.html` é gerado, então edite os arquivos em `src/`. Para refazer os dados, coloque a pasta `Documentation` do Redux aqui com o nome `docs` e rode `npm run dados`. A documentação e os patches não estão neste repositório.
 

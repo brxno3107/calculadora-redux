@@ -17,5 +17,6 @@ const fm={};for(const k in F)fm[k]=F[k].map(x=>{const i=pi[sp[k]+x];if(i===undef
 const it={};for(const k in X.g){const i=byId[nid(X.g[k])];if(i!==undefined)it[k]=i}
 const ab=[];for(const a of Dex.forGen(5).abilities.all())if(a.num>0&&a.num<165)ab[a.num]=a.name;
 const used=new Set(D.T.flatMap(t=>t.p.map(p=>p.i)).filter(Boolean));console.log('itens de treinador sem índice:',[...used].filter(n=>!Object.values(it).some(i=>out.i[i]===n)).join());
+out.ng=Object.fromEntries(out.i.map(n=>[n,Dex.forGen(5).items.get(n).naturalGift]).filter(x=>x[1]).map(([n,g])=>[n,[g.basePower,g.type]]));
 out.sv={sp:sp.map((n,i)=>i?pi[n]:0),fm,mv:num,it,ab:ab.map(a=>a||0),gr:X.gr,ex:X.ex}}
 fs.writeFileSync('data/data.json',JSON.stringify(out));console.log(JSON.stringify(out).length,out.i.length,out.m[mi['Wave Crash']],Object.keys(out.y).length);
