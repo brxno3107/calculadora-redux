@@ -10,7 +10,7 @@ function readMon(buf,off,size){const src=buf.slice(off,off+size),e=new DataView(
  let nick='';for(let i=0x48;i<0x5E;i+=2){const c=d.getUint16(i,true);if(c===0xFFFF||!c)break;nick+=String.fromCharCode(c)}
  const xp=d.getUint32(0x10,true);let l=1;for(const t=V.ex[V.gr[n-1]-1];l<100&&t[l]<=xp;l++);if(size>136)l=d.getUint8(0x8C)||l;
  const it=V.it[d.getUint16(0x0A,true)],pi=(V.fm[n]||[])[form]??V.sp[n];
- return{s:D.p[pi][0],l,a:V.ab[d.getUint8(0x15)]||'',i:it===undefined?'':D.i[it],n:Object.keys(NATN)[d.getUint8(0x41)]||'Hardy',iv:six6(i=>iv>>>i*5&31),ev:six6(i=>d.getUint8(0x18+i)),m:[0,1,2,3].map(i=>d.getUint16(0x28+i*2,true)).filter(Boolean).map(x=>V.mv[x]===undefined?'':D.m[V.mv[x]][0]),nick:iv>>>31?nick:'',
+ return{s:D.p[pi][0],l,a:V.ab[d.getUint8(0x15)]||'',i:it===undefined?'':D.i[it],n:Object.keys(NATN)[d.getUint8(0x41)]||'Hardy',iv:six6(i=>iv>>>i*5&31),ev:six6(i=>d.getUint8(0x18+i)),m:[0,1,2,3].map(i=>d.getUint16(0x28+i*2,true)).filter(Boolean).map(x=>V.mv[x]===undefined?'':D.m[V.mv[x]][0]),nick:iv>>>31?nick:'',pid,loc:V.loc[d.getUint16(0x80,true)]||'',
   stats:size>136?six6(i=>d.getUint16(0x90+i*2,true)):null}}
 const NATN={Hardy:0,Lonely:0,Brave:0,Adamant:0,Naughty:0,Bold:0,Docile:0,Relaxed:0,Impish:0,Lax:0,Timid:0,Hasty:0,Serious:0,Jolly:0,Naive:0,Modest:0,Mild:0,Quiet:0,Bashful:0,Rash:0,Calm:0,Gentle:0,Sassy:0,Careful:0,Quirky:0};
 function readSave(buf){if(buf.byteLength<0x80000)return null;for(const base of[0,0x26000]){const d=new DataView(buf),n=d.getUint8(base+0x18E04);if(n<1||n>6)continue;const team=[];for(let i=0;i<n;i++){const m=readMon(buf,base+0x18E08+i*220,220);if(m)team.push(m)}if(!team.length)continue;

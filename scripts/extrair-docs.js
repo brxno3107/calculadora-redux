@@ -95,7 +95,7 @@ for(let i=start-1;i<TL.length;i++){const l=TL[i].trimEnd();if(!l.trim()){starter
  if(/\], ?|lv/.test(l)&&!/^ /.test(l))bad.push(`[${i+1}] `+l)}
 for(let i=T.length;i--;)if(!T[i].p.length)T.splice(i,1);
 for(const t of T)for(const p of t.p)if(p.s==='Pansage'&&p.l===19&&/HUGH/.test(t.name)){p.l=9;log.push('nível: Pansage do Hugh 19 -> 9')}
-module.exports={sp,keep,T,itn,abn,TYPE_CHART,log,bad,diffs,oldMis,gone,added,reps};
+module.exports={spFuzzy:n=>fuzzy(n,spn,'encontro'),rd,sp,keep,T,itn,abn,TYPE_CHART,log,bad,diffs,oldMis,gone,added,reps};
 if(require.main===module){console.log('pokemon',Object.keys(sp).length,'golpes',Object.keys(keep).length,'treinadores',T.length,'com time',T.filter(t=>t.p.length).length,'mons',T.reduce((a,t)=>a+t.p.length,0));
  console.log([...new Set(log)].join('\n'));console.log('--bad\n'+bad.join('\n'));console.log('--diffs\n'+diffs.join('\n'));console.log('--oldMis\n'+oldMis.join('\n'));
  console.log('--vazios\n'+T.filter(t=>!t.p.length).map(t=>t.area+' | '+t.name).join('\n'));console.log('sem lu',Object.values(sp).filter(s=>!s.lu).map(s=>s.n).join())}
