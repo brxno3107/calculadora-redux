@@ -23,6 +23,7 @@ Seu time fica salvo no próprio navegador. Nada é enviado para lugar nenhum.
 - Calcula golpes que dependem da situação, como Counter, Bide, Super Fang e Magnitude.
 - Sugere quem mandar para começar e quem aguenta entrar na troca.
 - Acompanha a luta ao vivo: a cada turno ou mudança de HP, recalcula porcentagens, golpes para derrubar e sugestões.
+- Trata lutas em dupla e tripla: dano somado em cada alvo, golpes em área que pegam o parceiro, alcance na tripla e a melhor combinação do seu time.
 - Dá um palpite do próximo golpe do adversário.
 - Tem um modo nuzlocke: limite de nível, encontros por área com as chances sem repetidos, caixa dos mortos e controle de curas.
 - Compara o seu time inteiro com o do adversário em uma tabela.
@@ -35,6 +36,7 @@ Seu time fica salvo no próprio navegador. Nada é enviado para lugar nenhum.
 - As criações do Colress no estilo Pokéstar ficaram de fora.
 - O próximo golpe do adversário é só um palpite, porque a IA do Redux não é documentada.
 - A luta ao vivo não aplica golpes de dois turnos, Substitute, confusão e alguns outros efeitos, e avisa quando isso acontece.
+- Lutas em rotação são calculadas um contra um.
 - As listas de encontro não incluem Hidden Grottos, presentes e trocas.
 - Rivalry não é calculada, e Hidden Power usa sempre poder 70.
 - Os dados vêm da documentação do hack, que tem alguns erros de digitação. As correções feitas e os valores duvidosos estão listados na própria página, em "O que a conta considera".
@@ -56,7 +58,7 @@ npm test        # gera e testa
 | `src/` | Página, adaptação dos dados para o motor, leitor de save, luta ao vivo e modo nuzlocke |
 | `data/` | Dados do Redux já processados |
 | `scripts/` | Extração dos dados e montagem do `index.html` |
-| `test/` | 20 mil cálculos comparados com a calculadora original e leitura de um save gerado. `test/pagina.py` e `test/run.py` testam a página no Chrome (Playwright) |
+| `test/` | 20 mil cálculos comparados com a calculadora original e leitura de um save gerado. `test/pagina.py`, `test/run.py` e `test/duplas.py` testam a página no Chrome (Playwright) |
 
 O `index.html` é gerado, então edite os arquivos em `src/`. Para refazer os dados, coloque a pasta `Documentation` do Redux aqui com o nome `docs` e rode `npm run dados`. A documentação e os patches não estão neste repositório.
 
