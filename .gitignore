@@ -1,0 +1,7 @@
+node_modules/
+build/
+docs/
+*.sav
+*.dsv
+*.nds
+*.xdelta

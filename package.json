@@ -1,0 +1,18 @@
+{
+  "name": "calculadora-redux",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Calculadora de dano para Pokémon Blaze Black 2 e Volt White 2 Redux",
+  "license": "MIT",
+  "scripts": {
+    "dados": "node scripts/gerar-dados.js",
+    "build": "node scripts/montar.js",
+    "test": "npm run build && node test/motor.js && node test/save.js"
+  },
+  "devDependencies": {
+    "@pkmn/dex": "0.11.3",
+    "@smogon/calc": "0.12.0",
+    "esbuild": "0.28.2",
+    "pokemon-files": "0.4.6"
+  }
+}

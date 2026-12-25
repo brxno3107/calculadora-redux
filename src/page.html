@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Calculadora Redux</title>
+<meta name="claude:search" content="Calculadora de dano para Pokémon Blaze Black 2 e Volt White 2 Redux (versão Complete). A pessoa escolhe um treinador do jogo, compara os golpes do seu Pokémon com os do adversário e vê dano, chance de nocaute e uma tabela do time inteiro. Visual em azul e vermelho, lado a lado, com barras de vida. Também chamada de damage calculator, calc de nuzlocke.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#14161c,#f1f3f7);--soft:light-dark(#5a6070,#a5adbd);--line:light-dark(#d4d8e0,#333947);--field:light-dark(#fff,#1a1d25);--me:light-dark(#1550c0,#1b4fae);--foe:light-dark(#c2242d,#a3222b);--meT:light-dark(#1550c0,#8db4ff);--foeT:light-dark(#c2242d,#ff9a9d);--ok:light-dark(#cfe0ff,#1d3869);--no:light-dark(#ffd6d6,#5e2026);--hp:#ffd43b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}h2{font-size:28px}
+input,select,textarea,button{font:inherit;color:inherit;min-height:42px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:6px 9px;width:100%}
+button{cursor:pointer;width:auto;font-weight:600}:focus-visible{outline:3px solid var(--hp);outline-offset:1px}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--me)}
+label{display:block;font-size:14px;color:var(--soft)}label>input:not([type=checkbox]),label>select{display:block;color:var(--ink);font-size:16px}
+.ck{display:inline-flex;gap:7px;align-items:center;min-height:42px;color:var(--ink);font-size:15px}
+.w{max-width:1240px;margin:auto;padding-inline:16px}.scroll{overflow-x:auto}small,.s{font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding-block:16px}.top h1{font-size:36px;flex:1 1 240px}.top label{flex:0 1 150px}#q-l{flex:1 1 260px}
+.vs{display:grid;grid-template-columns:1fr 1fr}.half{color:#fff;padding:18px 16px 20px}.half.me{background:var(--me);padding-left:max(16px,calc(50vw - 604px))}.half.foe{background:var(--foe);padding-right:max(16px,calc(50vw - 604px))}
+.half h2{font-size:clamp(26px,4vw,42px)}.half p{margin:2px 0 10px;font-size:15px}.mv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:#0003;border:2px solid transparent;color:#fff;margin-top:6px;padding:8px 10px;font-weight:500}
+.mv[aria-pressed=true]{border-color:#fff;background:#0006}.mv b{font-weight:600}.mv i{font-style:normal;font-size:14px;grid-column:1/-1}.bar{grid-column:1/-1;height:9px;border-radius:5px;background:#0007;position:relative;overflow:hidden}.bar u{position:absolute;inset:0 auto 0 0;background:var(--hp)}.bar u+u{background:#fff8}
+#say{padding-block:14px;font-size:18px;border-bottom:1px solid var(--line)}#say p{margin:0 0 4px}
+@media(max-width:560px){.vs{grid-template-columns:1fr}.half.me,.half.foe{padding-inline:16px}}</style>
+<header class="w top"><h1>Calculadora Redux</h1>
+<label>Dificuldade<select id="mode"><option value="C">Challenge</option><option value="N">Normal</option><option value="E">Easy</option></select></label>
+<label>Seu inicial<select id="starter"><option>Snivy</option><option>Tepig</option><option>Oshawott</option></select></label><button id="inst" hidden>Instalar no PC</button></header>
+<main><section class="vs" aria-label="Resultado"><div class="half me"><h2 id="h-me"></h2><p id="d-me"></p><div id="r-me"></div></div><div class="half foe"><h2 id="h-foe"></h2><p id="d-foe"></p><div id="r-foe"></div></div></section>
+<div class="w" id="say" aria-live="polite"></div>
+<style>.pick{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding-block:22px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}.pick>div{--c:var(--foe)}.pick>.me{--c:var(--me)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}.row>label{flex:1 1 130px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.st{width:100%;border-collapse:collapse;margin-top:12px}.st th{font-weight:500;font-size:14px;text-align:left;color:var(--soft)}.st td{padding:2px}.st input,.st select{padding:4px 5px;min-height:38px}.st td:last-child{text-align:right;font-weight:600;padding-right:4px}
+#side{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 28px;padding-block:18px;border-top:1px solid var(--line)}#side>div{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}#side h3{width:100%;font-size:20px}#side label:not(.ck){width:130px}
+@media(max-width:700px){#side{grid-template-columns:1fr}}@media(max-width:560px){.pick{grid-template-columns:1fr}}</style>
+<div class="w pick"><div class="me"><h2>Seu time</h2><p class="s" id="sample">Time de exemplo. Troque pelos seus: fica salvo neste navegador.</p><div class="chips" id="team"></div><div class="row"><button id="add">Adicionar Pokémon</button><button id="del">Remover este</button><button id="undo" hidden>Desfazer</button></div><label style="margin-top:12px">Carregar do save do jogo (.sav ou .dsv)<input type="file" id="sav" accept=".sav,.dsv,.dat,.bin" style="padding:8px"></label><p class="s" id="smsg" role="status"></p><details id="boxd" hidden style="padding-block:8px;margin-top:8px"><summary id="boxt"></summary><p class="s">Toque para colocar no time.</p><div class="chips" id="box"></div></details><div id="e-me"></div></div>
+<div class="foe"><h2>Adversário</h2><label id="q-l">Buscar treinador, área ou Pokémon<input id="q" type="search" placeholder="Ex.: Cheren, Route 20, Munchlax" autocomplete="off"></label><div class="row"><label style="flex:1 1 200px">Treinador<select id="tr"></select></label><label class="ck"><input type="checkbox" id="boss" checked>Só chefes</label></div><div class="chips" id="foes"></div><div id="e-foe"></div></div></div>
+<section class="w" id="side" aria-label="Campo"><div><h3>Campo</h3><label>Clima<select id="f-weather"><option value="">Nenhum</option><option value="Sun">Sol</option><option value="Rain">Chuva</option><option value="Sand">Areia</option><option value="Hail">Granizo</option></select></label><label>Formato<select id="f-fmt"><option value="Singles">Simples</option><option value="Doubles">Dupla ou tripla</option></select></label><label class="ck"><input type="checkbox" id="f-crit">Crítico</label><label class="ck"><input type="checkbox" id="f-grav">Gravity</label></div><div data-s="me"><h3>Do seu lado</h3></div><div data-s="foe"><h3>Do lado adversário</h3></div></section>
+<style>.mx{border-collapse:separate;border-spacing:4px;width:100%;margin-top:10px}.mx th{text-align:left;font-weight:600;font-size:15px;vertical-align:bottom}.mx td{padding:0}.mx button{width:100%;text-align:left;border:0;padding:7px 9px;font-size:14px;font-weight:500;line-height:1.35;min-width:118px;background:var(--line)}.mx .w1{background:var(--ok)}.mx .w0{background:var(--no)}.mx b{font-size:17px}
+#mat{padding-block:22px;border-top:1px solid var(--line)}details{border-top:1px solid var(--line);padding-block:14px}summary{cursor:pointer;font-weight:600;min-height:30px}details li{margin-bottom:6px;max-width:75ch}details pre{white-space:pre-wrap;font-size:13px}textarea{min-height:150px;font-family:ui-monospace,monospace;font-size:14px}</style>
+<section class="w" id="mat"><h2>Seu time contra o dele</h2><p class="s">Cada célula mostra o melhor golpe de cada lado: o seu no dano mínimo, o dele no máximo. Azul: você nocauteia em menos golpes, ou empata e é mais rápido. Vermelho: o contrário. Toque para abrir o confronto.</p><div class="scroll"><table class="mx" id="mx"></table></div></section>
+<div class="w"><details><summary>Importar ou copiar o time (formato Showdown)</summary><textarea id="paste" aria-label="Time em texto" spellcheck="false"></textarea><div class="row"><button id="imp">Importar e substituir o time</button><button id="exp">Copiar meu time</button><span id="msg" class="s" role="status"></span></div></details>
+<details><summary>O que a conta considera</summary><ul>
+<li><b>Dados:</b> Redux Complete v1.4.1, da documentação do hack. Tipos, status, habilidades, golpes, times e tipo Fada. A versão Classic não está incluída.</li>
+<li><b>Bug de nível:</b> no Challenge, em várias áreas, o inimigo usa os status do nível original, mas causa dano com o nível mostrado na tela. No Easy é o contrário. A conta faz isso sozinha.</li>
+<li><b>Treinadores:</b> sem EVs, IVs 31 e natureza aleatória. O número principal usa natureza neutra, e o "pior caso" usa a natureza mais desfavorável para você. Treinadores comuns podem ter IVs menores, então o dano real contra eles pode ser um pouco maior.</li>
+<li><b>Regras da quinta geração:</b> crítico dobra o dano, joias dão 50% e Knock Off não ganha bônus por item.</li>
+<li><b>Correções na documentação:</b> o Pansage do Hugh em Floccesy Ranch aparece no nível 19 e foi tratado como 9. Shadow Claw usa poder 90. A habilidade do Noctowl da Winona e o item do Jellicent da Shauntal estão errados no texto e foram trocados por Insomnia e nenhum item.</li>
+<li><b>Status duvidosos:</b> em Beedrill, Venonat, Smoochum, Dustox, Volbeat, Illumise e Cherubi, a soma dos status no documento não bate com o total. A conta usa os status individuais.</li>
+<li><b>Fora da conta:</b> as criações do Colress no estilo Pokéstar, Rivalry (depende do gênero) e o poder variável de Hidden Power, fixado em 70.</li>
+<li><b>Golpes de 2 a 5 acertos:</b> contam 3 acertos, ou 5 com Skill Link.</li></ul></details>
+<details><summary>Créditos</summary><p class="s">Projeto de fã, sem vínculo com Nintendo, Game Freak ou The Pokémon Company. Redux por AphexCubed e Drayano. Motor de cálculo: @smogon/calc 0.12.0, adaptado, licença MIT.</p><pre class="s">__LICENSE__</pre></details></div></main>
+<datalist id="l-sp"></datalist><datalist id="l-mv"></datalist><datalist id="l-it"></datalist><datalist id="l-ab"></datalist>
+<script id="data" type="application/json">__DATA__</script>
+<script>__ENGINE__</script>
+<script>const D=JSON.parse(document.getElementById('data').textContent);
+__GEN__
+__SAVE__</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),opt=(v,t=v)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+const PT={hp:'HP',atk:'Ataque',def:'Defesa',spa:'At. Esp.',spd:'Def. Esp.',spe:'Velocidade'},TY={Normal:'Normal',Fire:'Fogo',Water:'Água',Grass:'Planta',Electric:'Elétrico',Ice:'Gelo',Fighting:'Lutador',Poison:'Veneno',Ground:'Terra',Flying:'Voador',Psychic:'Psíquico',Bug:'Inseto',Rock:'Pedra',Ghost:'Fantasma',Dragon:'Dragão',Dark:'Sombrio',Steel:'Metal',Fairy:'Fada'};
+const ACT=['Intimidate','Flash Fire','Slow Start','Plus','Minus','Analytic'],KEY='redux-calc-1';
+const sp=n=>G.species.get(id(n)),mv=n=>G.moves.get(id(n)),six=v=>Object.fromEntries(ST.map(s=>[s,v]));
+const learn=(n,l)=>[...new Set(sp(n).lu.filter(x=>x[0]<=l).map(x=>D.m[x[1]][0]).reverse())].slice(0,4);
+const mk=(n,l,o={})=>({s:n,l,a:sp(n).abs[0],i:'',n:'Hardy',iv:six(31),ev:six(0),b:six(0),st:'',hp:100,m:learn(n,l),on:sp(n).abs[0]==='Intimidate',...o});
+let S={mode:'C',starter:'Snivy',boss:true,tr:null,fi:0,ti:0,box:[],team:[mk('Snivy',14),mk('Riolu',13),mk('Mareep',13)],sample:true,foe:null,f:{weather:'',fmt:'Singles',crit:false,grav:false,me:{},foe:{}},sel:['me',0]},gone=null;
+const nm=p=>p.nick&&p.nick!==p.s?`${p.nick} (${p.s})`:p.s;
+const ok=s=>s&&Array.isArray(s.team)&&s.team.length&&s.team.every(p=>sp(p.s))&&s.f;
+const sides=['me','foe'],get=k=>k==='me'?S.team[S.ti]:S.foe;
+const lvl=(t,l)=>{const s=t.s||0;return S.mode==='N'?[l,l]:S.mode==='E'?[l-s,l]:t.d==='C'?[l,l-s]:[l+s,l]};
+const fits=t=>!t.d||(t.d==='C')===(S.mode==='C');
+const party=t=>t?t.p.filter(p=>!p[5]||p[5]===S.starter):[];
+const fromTr=(t,p)=>{const [l,sl]=lvl(t,p[2]);return{...mk(p[0],l),sl,a:p[1]||sp(p[0]).abs[0],i:p[3],n:'?',m:p[4].map(i=>D.m[i][0]),on:p[1]==='Intimidate'}};
+const T=()=>D.t[S.tr];
+function build(p,nat){return new Calc.Pokemon(G,p.s,{level:p.l,statLevel:p.sl||p.l,ability:p.a||undefined,abilityOn:!!p.on,item:p.i||undefined,gender:'N',nature:nat||(p.n==='?'?'Hardy':p.n),ivs:p.iv,evs:p.ev,boosts:p.b,status:p.st,curHP:Math.max(1,Math.ceil(p.hp/100*new Calc.Pokemon(G,p.s,{level:p.l,statLevel:p.sl||p.l,ivs:p.iv,evs:p.ev}).maxHP()))})}
+function hit(k,A,B,m,na,nb){const f=S.f,o=k==='me'?'foe':'me',M=new Calc.Move(G,m,{ability:A.a,item:A.i,isCrit:f.crit});
+ const r=Calc.calculate(G,build(A,na),build(B,nb),M,new Calc.Field({gameType:f.fmt,weather:f.weather||undefined,isGravity:f.grav,attackerSide:f[k],defenderSide:f[o]}));
+ const [a,b]=r.range(),hp=r.defender.maxHP(),cur=r.defender.curHP();let c={n:0};if(b>0)try{c=r.kochance(false)}catch(e){}
+ return{r,a,b,hp,cur,pa:a/hp*100,pb:b/hp*100,c,x:M}}
+const ko=(c,m)=>!c.n?`nocaute só depois de ${Math.max(4,Math.ceil(m.cur/m.b)-1)} golpes`:c.n===1?(c.chance>=1?'nocaute certo':c.chance?pc(c.chance)+' de nocautear':'pode nocautear'):c.chance===undefined?`talvez em ${c.n} golpes`:c.chance>=1?`nocauteia em ${c.n}`:`${pc(c.chance)} de nocautear em ${c.n}`;
+const pc=x=>{const v=x*100;return (v<1?'menos de 1':v>99?'mais de 99':Math.round(v))+'%'},p1=x=>x.toFixed(1).replace('.',',');
+const kn=(m,B)=>m.a>0?Math.ceil(m.cur/m.a):99,knb=m=>m.b>0?Math.ceil(m.cur/m.b):99;
+function duel(k,A,B){return A.m.map(n=>n&&mv(n)?{n,...hit(k,A,B,n)}:null)}
+function worst(k,A,B,n){const ph=mv(n).category==='Physical';if(k==='me')return B.n==='?'?hit(k,A,B,n,0,ph?'Bold':'Calm'):null;return A.n==='?'?hit(k,A,B,n,ph?'Adamant':'Modest'):null}
+function speeds(A,B){const m=mv('Tackle').name,r=hit('me',A,B,m).r;return[r.attacker.stats.spe,r.defender.stats.spe].map((v,i)=>[A,B][i].st==='par'&&[A,B][i].a!=='Quick Feet'?Math.floor(v/4):v)}
+function results(){for(const k of sides){const A=get(k),B=get(k==='me'?'foe':'me'),t=sp(A.s);$('h-'+k).textContent=nm(A);$('d-'+k).textContent=`Nv. ${A.l}${A.sl&&A.sl!==A.l?` (status de nv. ${A.sl})`:''} · ${t.types.map(x=>TY[x]).join(' / ')} · ${A.a||'sem habilidade'}${A.i?' · '+A.i:''}`;
+  $('r-'+k).innerHTML=duel(k,A,B).map((m,i)=>{if(!m)return'';const st=m.x.category==='Status'&&m.n!=='Nature Power',off=Math.max(0,100-m.cur/m.hp*100);return `<button class="mv" data-k="${k}" data-i="${i}" aria-pressed="${S.sel[0]===k&&S.sel[1]===i}"><b>${esc(m.n)}</b><b>${st?'status':`${p1(m.pa)}–${p1(m.pb)}%`}</b>${st?'':`<span class="bar"><u style="width:${Math.min(100,m.pb)}%;opacity:.55"></u><u style="width:${Math.min(100,m.pa)}%;background:var(--hp)"></u></span><i>${TY[m.r.move.type]||'—'}, ${m.x.category==='Physical'?'físico':'especial'}${m.x.hits>1?`, ${m.x.hits} acertos`:''} · ${m.b?ko(m.c,m):'não causa dano'}</i>`}</button>`}).join('')||'<p>Sem golpes. Preencha abaixo.</p>'}
+ const [k,i]=S.sel,A=get(k),B=get(k==='me'?'foe':'me'),n=A.m[i],out=[];if(n&&mv(n)){const m=hit(k,A,B,n);if(mv(n).category!=='Status'||n==='Nature Power'){const w=worst(k,A,B,n);out.push(`<b>${esc(A.s)}, ${esc(n)}:</b> ${m.a} a ${m.b} de dano em ${m.hp} de HP${m.cur<m.hp?` (${m.cur} atuais)`:''}.${m.b?' '+ko(m.c,m).replace(/^./,c=>c.toUpperCase())+'.':''}${w&&m.b?` Pior caso, pela natureza: ${w.a} a ${w.b} (${p1(w.pa)}–${p1(w.pb)}%).`:''}`)}else out.push(`<b>${esc(n)}</b> é golpe de status e não causa dano direto.`)}
+ const [a,b]=speeds(S.team[S.ti],S.foe),lo=S.foe.n==='?'?Math.floor(b*.9):b,hi=S.foe.n==='?'?Math.floor(b*1.1):b;out.push(`Velocidade: ${a} contra ${lo===hi?b:`${lo} a ${hi}`}. ${a>hi?'Você age primeiro.':a<lo?'O adversário age primeiro.':'Pode ir para qualquer lado.'} <span class="s">Sem contar golpes de prioridade.</span>`);$('say').innerHTML=out.map(x=>`<p>${x}</p>`).join('')}
+function edit(k){$('e-'+k).innerHTML=`<div class="row"><label style="flex:2 1 150px">Pokémon<input id="${k}-s" list="l-sp" data-p="s"></label><label style="flex:0 1 80px">Nível<input id="${k}-l" type="number" min="1" max="100" data-p="l"></label></div><div class="g2"><label>Habilidade<input id="${k}-a" list="l-ab" data-p="a"></label><label>Item<input id="${k}-i" list="l-it" data-p="i" placeholder="Nenhum"></label></div><div class="g2 g3"><label>Natureza<select id="${k}-n" data-p="n">${k==='foe'?opt('?','Aleatória'):''}${Object.keys(NAT).map(n=>opt(n,n+(NAT[n]?` (+${PT[NAT[n][0]]}, -${PT[NAT[n][1]]})`:''))).join('')}</select></label><label>Condição<select id="${k}-st" data-p="st">${[['','Nenhuma'],['brn','Queimado'],['par','Paralisado'],['psn','Envenenado'],['tox','Toxic'],['slp','Dormindo'],['frz','Congelado']].map(x=>opt(...x)).join('')}</select></label><label>HP atual (%)<input id="${k}-hp" type="number" min="1" max="100" data-p="hp"></label></div><label class="ck" id="${k}-ol"><input type="checkbox" id="${k}-on" data-p="on">Habilidade ativa</label><div class="g2">${[0,1,2,3].map(i=>`<label>Golpe ${i+1}<input id="${k}-m${i}" list="l-mv" data-m="${i}"></label>`).join('')}</div><table class="st"><thead><tr><th>Status<th>IV<th>EV<th>Estágio<th></tr></thead><tbody>${ST.map(s=>`<tr><th>${PT[s]}<td><input id="${k}-iv-${s}" aria-label="IV de ${PT[s]}" type="number" min="0" max="31" data-v="iv" data-t="${s}"><td><input id="${k}-ev-${s}" aria-label="EV de ${PT[s]}" type="number" min="0" max="252" step="4" data-v="ev" data-t="${s}"><td>${s==='hp'?'':`<select id="${k}-b-${s}" aria-label="Estágio de ${PT[s]}" data-v="b" data-t="${s}">${[6,5,4,3,2,1,0,-1,-2,-3,-4,-5,-6].map(n=>opt(n,n>0?'+'+n:n)).join('')}</select>`}<td id="${k}-x-${s}"></tr>`).join('')}</tbody></table>`;
+ $('e-'+k).addEventListener('change',e=>{const p=get(k),d=e.target.dataset,v=e.target.value.trim();
+  if(d.p==='s'){const x=sp(v);if(x){const n=mk(x.name,p.l);delete p.nick;Object.assign(p,n,{iv:p.iv,ev:p.ev,n:p.n,i:p.i,sl:p.sl})}}
+  else if(d.p==='l'){const n=Math.min(100,Math.max(1,+v||1));if(p.sl)p.sl=Math.max(1,p.sl+n-p.l);p.l=n}
+  else if(d.p==='hp')p.hp=Math.min(100,Math.max(1,+v||100));
+  else if(d.p==='on')p.on=e.target.checked;
+  else if(d.p==='i')p.i=G.items.get(id(v))?.name||'';
+  else if(d.p==='a'){p.a=AB[id(v)]||p.a;p.on=p.a==='Intimidate'}
+  else if(d.p)p[d.p]=v;
+  else if(d.m)p.m[d.m]=v?mv(v)?.name||p.m[d.m]:'';
+  else if(d.v)p[d.v][d.t]=Math.min(d.v==='iv'?31:d.v==='ev'?252:6,Math.max(d.v==='b'?-6:0,Math.trunc(+v)||0));
+  if(k==='me')S.sample=false;draw()});
+ $('e-'+k).addEventListener('focusin',e=>{const p=get(k);if(e.target.dataset.m){const own=[...new Map(sp(p.s).lu.map(x=>[D.m[x[1]][0],x[0]]))];$('l-mv').innerHTML=own.map(([n,l])=>opt(n,'aprende no nv. '+l)).join('')+D.m.filter(m=>!own.some(o=>o[0]===m[0])).map(m=>opt(m[0],TY[m[2]]+(m[1]?', '+m[1]:''))).join('')}
+  if(e.target.dataset.p==='a')$('l-ab').innerHTML=[...new Set([...sp(p.s).abs,...Object.values(AB).sort()])].map(a=>opt(a)).join('')})}
+const AB={};for(const p of D.p)for(const a of p[5])AB[id(a)]=a;for(const t of D.t)for(const p of t.p)if(p[1])AB[id(p[1])]=p[1];
+function fill(k){const p=get(k),b=build(p),set=(i,v)=>{$(k+'-'+i).value=v};for(const x of['s','l','a','i','n','st','hp'])set(x,p[x]);$(k+'-on').checked=!!p.on;$(k+'-ol').style.display=ACT.includes(p.a)?'':'none';for(let i=0;i<4;i++)set('m'+i,p.m[i]||'');for(const s of ST){set('iv-'+s,p.iv[s]);set('ev-'+s,p.ev[s]);if(s!=='hp')set('b-'+s,p.b[s]);$(`${k}-x-${s}`).textContent=b.rawStats[s]}}
+function list(){const q=id($('q').value),o={};D.t.forEach((t,i)=>{if(!fits(t)||t.st&&t.st!==S.starter||!party(t).length)return;if(q?!id(t.n+t.a+(t.u||'')+party(t).map(p=>p[0]).join('')).includes(q):S.boss&&!t.b)return;(o[t.a]??=[]).push([i,t])});
+ const keys=Object.keys(o);$('tr').innerHTML=keys.map(a=>`<optgroup label="${esc(a)}">${o[a].map(([i,t])=>opt(i,`${t.n}${t.f?' ('+{'2x':'dupla','3x':'tripla',tag:'em dupla',rot:'rotação'}[t.f]+')':''}${party(t).length?', até nv. '+Math.max(...party(t).map(p=>lvl(t,p[2])[0])):''}`)).join('')}</optgroup>`).join('')||opt('','Nenhum treinador encontrado');
+ return keys.flatMap(a=>o[a].map(x=>x[0]))}
+function load(i,j=0){S.tr=i;const t=T(),ps=party(t);S.fi=Math.min(j,ps.length-1);S.foe=fromTr(t,ps[S.fi]);S.f.fmt=t.f&&t.f!=='rot'?'Doubles':'Singles'}
+function pickFirst(){const l=list();if(!l.length)return;const q=id($('q').value),cur=T(),hits=q?l.filter(i=>id(D.t[i].n).includes(q)):l;if(l.includes(S.tr)&&(!q||!hits.length||hits.includes(S.tr)))return load(S.tr,Math.max(0,S.fi));const same=!q&&cur?l.find(i=>D.t[i].n.split(' ')[0]===cur.n.split(' ')[0]&&D.t[i].a===cur.a):undefined;load(same??hits[0]??l[0])}
+function matrix(){const t=T(),ps=party(t);if(!ps.length)return;const F=ps.map((p,j)=>j===S.fi?S.foe:fromTr(t,p));let h='<tr><th></th>'+F.map(f=>`<th>${esc(f.s)}<br><span class="s">nv. ${f.l}</span></th>`).join('')+'</tr>';
+ S.team.forEach((a,i)=>{h+=`<tr><th>${esc(nm(a))}<br><span class="s">nv. ${a.l}</span></th>`+F.map((f,j)=>{const best=(l,k)=>l.filter(Boolean).sort((x,y)=>y[k]-x[k])[0],x=best(duel('me',a,f),'pa'),y=best(duel('foe',f,a),'pb'),nx=x?kn(x):99,ny=y?knb(y):99,[sa,sb]=speeds(a,f),w=nx<ny||nx===ny&&nx<99&&sa>sb?'w1':nx>ny||nx===ny&&sa<sb?'w0':'';return `<td><button class="${w}" data-a="${i}" data-f="${j}"><b>${x&&x.b?Math.floor(x.pa)+'%':'0%'}</b> ${x&&x.b?esc(x.n):'sem dano'}<br><b>${y&&y.b?Math.ceil(y.pb)+'%':'0%'}</b> ${y&&y.b?esc(y.n):'sem dano'}</button></td>`}).join('')+'</tr>'});$('mx').innerHTML=h}
+function draw(){$('mode').value=S.mode;$('starter').value=S.starter;$('boss').checked=S.boss;$('tr').value=S.tr??'';$('sample').hidden=!S.sample;
+ $('team').innerHTML=S.team.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===S.ti}">${esc(nm(p))} ${p.l}</button>`).join('');
+ $('foes').innerHTML=party(T()).map((p,i)=>`<button data-i="${i}" aria-pressed="${i===S.fi}">${p[6]?esc(p[6])+': ':''}${esc(p[0])} ${lvl(T(),p[2])[0]}</button>`).join('');
+ $('boxd').hidden=!S.box.length;$('boxt').textContent=`Caixas do save (${S.box.length})`;$('box').innerHTML=S.box.map((p,i)=>`<button data-i="${i}">${esc(nm(p))} ${p.l}</button>`).join('');
+ $('del').disabled=S.team.length<2;$('undo').hidden=!gone;for(const x of['weather','fmt'])$('f-'+x).value=S.f[x];for(const x of['crit','grav'])$('f-'+x).checked=S.f[x];
+ document.querySelectorAll('[data-f-k]').forEach(e=>{const v=S.f[e.dataset.fS][e.dataset.fK];if(e.type==='checkbox')e.checked=!!v;else e.value=v||0});
+ sides.forEach(fill);results();matrix();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const text=()=>S.team.map(p=>[`${p.s}${p.i?' @ '+p.i:''}`,`Ability: ${p.a}`,`Level: ${p.l}`,ST.some(s=>p.ev[s])&&'EVs: '+ST.filter(s=>p.ev[s]).map(s=>`${p.ev[s]} ${SH[s]}`).join(' / '),ST.some(s=>p.iv[s]<31)&&'IVs: '+ST.filter(s=>p.iv[s]<31).map(s=>`${p.iv[s]} ${SH[s]}`).join(' / '),`${p.n} Nature`,...p.m.filter(Boolean).map(m=>'- '+m)].filter(Boolean).join('\n')).join('\n\n');
+const SH={hp:'HP',atk:'Atk',def:'Def',spa:'SpA',spd:'SpD',spe:'Spe'};
+function parse(tx){return tx.replace(/\r/g,'').split(/\n\s*\n/).map(b=>{const L=b.trim().split('\n').map(x=>x.trim());let [h,it]=(L[0]||'').split(' @ ');h=h.replace(/\s*\((M|F)\)\s*$/,'');const nick=h.match(/\(([^)]+)\)\s*$/),x=sp(nick?nick[1]:h);if(!x)return null;const l=+(b.match(/^Level: (\d+)/m)||[])[1]||100,p=mk(x.name,Math.min(100,Math.max(1,l)));p.i=G.items.get(id(it))?.name||'';const a=(b.match(/^Ability: (.+)$/m)||[])[1];if(a&&AB[id(a)]){p.a=AB[id(a)];p.on=p.a==='Intimidate'}const n=(b.match(/^(\w+) Nature/m)||[])[1];if(n in NAT)p.n=n;
+ for(const [k,r] of[['ev',/^EVs: (.+)$/m],['iv',/^IVs: (.+)$/m]])for(const y of(b.match(r)||['',''])[1].split('/')){const m=y.trim().match(/^(\d+) (\w+)/),s=m&&ST.find(s=>SH[s]===m[2]);if(s)p[k][s]=Math.min(k==='ev'?252:31,+m[1])}
+ const ms=L.filter(x=>x[0]==='-').map(x=>mv(x.slice(1).replace(/[[\]]/g,''))?.name).filter(Boolean).slice(0,4);if(ms.length)p.m=ms;return p}).filter(Boolean)}
+document.querySelectorAll('[data-s]').forEach(d=>{const k=d.dataset.s;d.insertAdjacentHTML('beforeend',[['isReflect','Reflect'],['isLightScreen','Light Screen'],['isHelpingHand','Helping Hand'],['isSR','Stealth Rock']].map(([f,t])=>`<label class="ck"><input type="checkbox" id="${k}-f-${f}" data-f-s="${k}" data-f-k="${f}">${t}</label>`).join('')+`<label>Camadas de Spikes<select id="${k}-f-spikes" data-f-s="${k}" data-f-k="spikes">${[0,1,2,3].map(n=>opt(n)).join('')}</select></label>`)});
+sides.forEach(edit);$('l-sp').innerHTML=D.p.map(p=>opt(p[0])).join('');$('l-it').innerHTML=D.i.map(i=>opt(i)).join('');
+$('mode').onchange=e=>{S.mode=e.target.value;pickFirst();draw()};$('starter').onchange=e=>{S.starter=e.target.value;pickFirst();draw()};
+$('boss').onchange=e=>{S.boss=e.target.checked;pickFirst();draw()};$('q').oninput=()=>{pickFirst();draw()};$('tr').onchange=e=>{if(e.target.value!==''){load(+e.target.value);draw()}};
+$('team').onclick=e=>{const b=e.target.closest('button');if(b){S.ti=+b.dataset.i;draw()}};$('foes').onclick=e=>{const b=e.target.closest('button');if(b){load(S.tr,+b.dataset.i);draw()}};
+$('add').onclick=()=>{S.team.push(mk('Lillipup',S.team[S.ti].l));S.ti=S.team.length-1;S.sample=false;draw();$('me-s').focus();$('me-s').select()};
+$('del').onclick=()=>{if(S.team.length<2)return;gone=[S.ti,S.team.splice(S.ti,1)[0]];S.ti=Math.min(S.ti,S.team.length-1);S.sample=false;draw()};$('undo').onclick=()=>{if(gone.all){[S.team,S.ti,S.box]=gone.all;gone=null;$('smsg').textContent='';draw();return}S.team.splice(gone[0],0,gone[1]);S.ti=gone[0];gone=null;draw()};
+for(const k of sides)$('r-'+k).onclick=e=>{const b=e.target.closest('button');if(b){S.sel=[k,+b.dataset.i];results();save()}};
+$('side').onchange=e=>{const t=e.target,v=t.type==='checkbox'?t.checked:t.value;if(t.dataset.fK)S.f[t.dataset.fS][t.dataset.fK]=t.dataset.fK==='spikes'?+v:v;else S.f[t.id.slice(2)]=v;draw()};
+$('mx').onclick=e=>{const b=e.target.closest('button');if(b){S.ti=+b.dataset.a;const f=+b.dataset.f;if(f!==S.fi)load(S.tr,f);S.sel=['me',0];draw();window.scrollTo({top:0})}};
+$('imp').onclick=()=>{const t=parse($('paste').value);if(!t.length){$('msg').textContent='Não reconheci nenhum Pokémon nesse texto.';return}gone={all:[S.team,S.ti,S.box]};S.team=t;S.ti=0;S.sample=false;draw();$('msg').textContent=`${t.length} Pokémon importados.`};
+$('exp').onclick=async()=>{$('paste').value=text();try{await navigator.clipboard.writeText(text());$('msg').textContent='Time copiado.'}catch(e){$('paste').select();$('msg').textContent='Texto pronto no campo: use Ctrl+C.'}};
+const fromSav=x=>{const {stats,egg,box,...p}=x;while(p.m.length<4)p.m.push('');return{...mk(p.s,p.l),...p,a:p.a||sp(p.s).abs[0],on:p.a==='Intimidate'}};
+$('sav').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let r=null;try{r=readSave(await f.arrayBuffer())}catch(x){}
+ if(!r||!r.team.length){$('smsg').textContent='Não consegui ler esse arquivo. Use o save de Black 2 ou White 2 (.dsv da pasta Battery ou .sav exportado), não um save state.';return}
+ gone={all:[S.team,S.ti,S.box]};S.team=r.team.map(fromSav);S.box=r.box.map(fromSav);S.ti=0;S.sample=false;S.sel=['me',0];
+ const off=r.team.filter((x,i)=>{const b=build(S.team[i]).rawStats;return ST.some(s=>x.stats[s]!==b[s])}).map(nm);
+ draw();$('smsg').textContent=`${r.team.length} no time e ${r.box.length} nas caixas${r.eggs?`, ${r.eggs} ovo(s) ignorado(s)`:''}. `+(off.length?`Status diferentes dos do jogo em: ${off.join(', ')}. Confira esses antes de confiar no dano.`:'Os status calculados batem com os do jogo.')};
+$('box').onclick=e=>{const b=e.target.closest('button');if(b){S.team.push(structuredClone(S.box[+b.dataset.i]));S.ti=S.team.length-1;gone=null;draw()}};
+function start(d){let s=d&&d.S;if(!ok(s))try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}const back=ok(s);if(back)S={...S,...s};
+ const foe=S.foe,i=S.tr;list();if(!T()||!fits(T())||S.boss&&!T().b){S.tr=D.t.findIndex(t=>t.n==='Cheren'&&fits(t));load(S.tr,party(T()).length-1)}else if(!back||!foe||!sp(foe.s))load(i,S.fi);draw()}
+window.claude?.hot?.snapshot?.(()=>({S}));if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+(async()=>{try{const d=await window.claude?.use?.('desktop');if(d?.install&&await d.install.state()==='available'){$('inst').hidden=false;$('inst').onclick=()=>d.install.request().catch(()=>{})}}catch(e){}})();
+}</script></body></html>
